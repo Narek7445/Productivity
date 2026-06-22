@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>ASCEND — Status Window</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ AWAKENING OVERLAY (first load) ============ -->
+<div id="awakeningOverlay" class="awakening-overlay">
+  <div class="awakening-content">
+    <div class="awakening-glow"></div>
+    <h1 class="awakening-title">YOU HAVE BEEN GIVEN THE POWER</h1>
+    <p class="awakening-sub">Arise, and forge yourself anew.</p>
+    <div class="awakening-form">
+      <label class="field-label">Hunter Name</label>
+      <input type="text" id="awakenName" maxlength="18" placeholder="Enter your name" autocomplete="off">
+      <label class="field-label">Choose Your Class</label>
+      <div class="class-pick-grid" id="classPickGrid"></div>
+      <button class="btn-primary btn-awaken" id="awakenConfirm">AWAKEN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST / NOTIFICATION LAYER ============ -->
+<div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+
+<!-- ============ LEVEL UP / SYSTEM ANNOUNCEMENT OVERLAY ============ -->
+<div id="systemAnnounce" class="system-announce hidden">
+  <div class="system-announce-box">
+    <div class="system-announce-icon" id="announceIcon">⚡</div>
+    <div class="system-announce-title" id="announceTitle">LEVEL UP</div>
+    <div class="system-announce-sub" id="announceSub"></div>
+  </div>
+</div>
+
+<div class="app-shell">
+
+  <!-- ============ TOP VITALS BAR ============ -->
+  <header class="vitals-bar">
+    <div class="brand">
+      <span class="brand-mark">⟁</span>
+      <span class="brand-name">ASCEND</span>
+    </div>
+
+    <div class="vitals-group" id="vitalsGroup">
+      <!-- populated by JS: HP / Energy / Mood / Motivation / Sleep -->
+    </div>
+
+    <div class="topbar-right">
+      <div class="coin-display" id="coinDisplay">
+        <span class="coin-icon">◆</span>
+        <span id="coinAmount">0</span>
+      </div>
+      <div class="streak-display" id="streakDisplay" title="Daily streak">
+        <span class="streak-icon">🔥</span>
+        <span id="streakAmount">0</span>
+      </div>
+      <button class="icon-btn" id="muteBtn" title="Toggle sound">🔊</button>
+      <button class="icon-btn" id="resetBtn" title="Reset character">⟲</button>
+    </div>
+  </header>
+
+  <div class="shell-body">
+
+    <!-- ============ LEFT NAV RAIL ============ -->
+    <nav class="nav-rail" id="navRail">
+      <button class="nav-item active" data-panel="status"><span class="nav-icon">⌬</span><span class="nav-label">Status</span></button>
+      <button class="nav-item" data-panel="quests"><span class="nav-icon">◈</span><span class="nav-label">Quests</span></button>
+      <button class="nav-item" data-panel="skills"><span class="nav-icon">✦</span><span class="nav-label">Skill Tree</span></button>
+      <button class="nav-item" data-panel="bosses"><span class="nav-icon">☠</span><span class="nav-label">Bosses</span></button>
+      <button class="nav-item" data-panel="dungeons"><span class="nav-icon">▣</span><span class="nav-label">Dungeons</span></button>
+      <button class="nav-item" data-panel="inventory"><span class="nav-icon">⛁</span><span class="nav-label">Inventory</span></button>
+      <button class="nav-item" data-panel="pet"><span class="nav-icon">⚇</span><span class="nav-label">Companion</span></button>
+      <button class="nav-item" data-panel="season"><span class="nav-icon">❄</span><span class="nav-label">Season</span></button>
+      <button class="nav-item" data-panel="profession"><span class="nav-icon">⚒</span><span class="nav-label">Profession</span></button>
+      <button class="nav-item" data-panel="guild"><span class="nav-icon">⚑</span><span class="nav-label">Guild</span></button>
+      <button class="nav-item" data-panel="minigames"><span class="nav-icon">▶</span><span class="nav-label">Arcade</span></button>
+      <button class="nav-item" data-panel="calendar"><span class="nav-icon">▦</span><span class="nav-label">Calendar</span></button>
+      <button class="nav-item" data-panel="history"><span class="nav-icon">⌛</span><span class="nav-label">History</span></button>
+    </nav>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main-content">
+
+      <!-- ===== STATUS PANEL ===== -->
+      <section class="panel active" id="panel-status">
+        <div class="status-window">
+          <div class="status-window-watermark" id="rankWatermark">E</div>
+
+          <div class="status-header">
+            <div class="status-id">
+              <h2 id="charName">Hunter</h2>
+              <div class="status-tags">
+                <span class="tag tag-class" id="charClass">Athlete</span>
+                <span class="tag tag-rep" id="charRep">Novice</span>
+                <span class="tag tag-rank" id="charRank">Rank E</span>
+              </div>
+            </div>
+            <div class="status-xp-ring">
+              <svg viewBox="0 0 120 120" class="xp-ring-svg">
+                <circle cx="60" cy="60" r="52" class="xp-ring-bg"></circle>
+                <circle cx="60" cy="60" r="52" class="xp-ring-fg" id="xpRingFg"></circle>
+              </svg>
+              <div class="xp-ring-center">
+                <span class="xp-ring-level" id="charLevel">1</span>
+                <span class="xp-ring-label">LVL</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-xp-bar-wrap">
+            <div class="status-xp-bar"><div class="status-xp-fill" id="statusXpFill"></div></div>
+            <div class="status-xp-text"><span id="xpCurrentText">0</span> / <span id="xpNeededText">100</span> XP</div>
+          </div>
+
+          <div class="prestige-row hidden" id="prestigeRow">
+            <span class="prestige-badge" id="prestigeBadge">Prestige 0</span>
+            <button class="btn-ghost btn-tiny" id="prestigeBtn">Prestige Reset</button>
+          </div>
+
+          <div class="stat-grid" id="statGrid">
+            <!-- populated by JS: STR / INT / PER + core attrs -->
+          </div>
+
+          <div class="titles-row">
+            <span class="field-label">Active Title</span>
+            <select id="titleSelect" class="title-select">
+              <option value="">No Title</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="status-side-grid">
+          <div class="mini-card" id="miniBossCard">
+            <div class="mini-card-head">Current Boss</div>
+            <div class="mini-card-body" id="miniBossBody">No active boss</div>
+          </div>
+          <div class="mini-card" id="miniSeasonCard">
+            <div class="mini-card-head">Current Season</div>
+            <div class="mini-card-body" id="miniSeasonBody">—</div>
+          </div>
+          <div class="mini-card" id="miniPetCard">
+            <div class="mini-card-head">Companion</div>
+            <div class="mini-card-body" id="miniPetBody">—</div>
+          </div>
+          <div class="mini-card" id="miniEventCard">
+            <div class="mini-card-head">World Event</div>
+            <div class="mini-card-body" id="miniEventBody">The world is calm.</div>
+          </div>
+        </div>
+
+        <div class="daily-quests-preview">
+          <div class="section-head">
+            <h3>Daily Quests</h3>
+            <span class="section-sub" id="dailyProgressText">0 / 0 complete</span>
+          </div>
+          <div class="quest-list" id="dailyQuestPreviewList"></div>
+        </div>
+      </section>
+
+      <!-- ===== QUESTS PANEL ===== -->
+      <section class="panel" id="panel-quests">
+        <div class="section-head">
+          <h2>Quest Log</h2>
+          <button class="btn-primary btn-small" id="openCustomHabitModal">+ New Habit</button>
+        </div>
+
+        <div class="quest-tabs">
+          <button class="quest-tab active" data-qtab="daily">Daily</button>
+          <button class="quest-tab" data-qtab="custom">My Habits</button>
+          <button class="quest-tab" data-qtab="class">Class Quests</button>
+        </div>
+
+        <div class="quest-tab-panel active" id="qtab-daily">
+          <div class="quest-list" id="dailyQuestFullList"></div>
+        </div>
+        <div class="quest-tab-panel" id="qtab-custom">
+          <div class="quest-list" id="customHabitList"></div>
+          <div class="empty-state" id="customHabitEmpty">
+            <p>No custom habits yet. Forge your own.</p>
+          </div>
+        </div>
+        <div class="quest-tab-panel" id="qtab-class">
+          <div class="quest-list" id="classQuestList"></div>
+        </div>
+      </section>
+
+      <!-- ===== SKILL TREE PANEL ===== -->
+      <section class="panel" id="panel-skills">
+        <div class="section-head">
+          <h2>Skill Tree</h2>
+          <span class="section-sub">Skill Points: <strong id="skillPointsAmount">0</strong></span>
+        </div>
+        <div class="skill-tree-grid" id="skillTreeGrid"></div>
+      </section>
+
+      <!-- ===== BOSSES PANEL ===== -->
+      <section class="panel" id="panel-bosses">
+        <div class="section-head">
+          <h2>Boss Encounters</h2>
+          <span class="section-sub">Damage quests deal to defeat your inner enemies</span>
+        </div>
+        <div class="boss-grid" id="bossGrid"></div>
+      </section>
+
+      <!-- ===== DUNGEONS PANEL ===== -->
+      <section class="panel" id="panel-dungeons">
+        <div class="section-head">
+          <h2>Dungeons</h2>
+          <span class="section-sub">Clear a floor each day. Don't break the chain.</span>
+        </div>
+        <div class="dungeon-grid" id="dungeonGrid"></div>
+      </section>
+
+      <!-- ===== INVENTORY PANEL ===== -->
+      <section class="panel" id="panel-inventory">
+        <div class="section-head">
+          <h2>Inventory</h2>
+          <span class="section-sub" id="inventoryCountText">0 items</span>
+        </div>
+        <div class="inventory-grid" id="inventoryGrid"></div>
+        <div class="empty-state" id="inventoryEmpty">
+          <p>Your inventory is empty. Complete quests to find items.</p>
+        </div>
+      </section>
+
+      <!-- ===== PET PANEL ===== -->
+      <section class="panel" id="panel-pet">
+        <div class="section-head">
+          <h2>Companion</h2>
+        </div>
+        <div class="pet-showcase" id="petShowcase"></div>
+        <div class="pet-pick-grid hidden" id="petPickGrid"></div>
+      </section>
+
+      <!-- ===== SEASON PANEL ===== -->
+      <section class="panel" id="panel-season">
+        <div class="section-head">
+          <h2>Season Pass</h2>
+        </div>
+        <div class="season-banner" id="seasonBanner"></div>
+        <div class="season-track" id="seasonTrack"></div>
+        <div class="section-head">
+          <h3>Season Achievements</h3>
+        </div>
+        <div class="achievement-grid" id="seasonAchievementGrid"></div>
+      </section>
+
+      <!-- ===== PROFESSION PANEL ===== -->
+      <section class="panel" id="panel-profession">
+        <div class="section-head">
+          <h2>Profession</h2>
+        </div>
+        <div class="profession-ladder" id="professionLadder"></div>
+        <div class="profession-detail" id="professionDetail"></div>
+      </section>
+
+      <!-- ===== GUILD PANEL ===== -->
+      <section class="panel" id="panel-guild">
+        <div class="section-head">
+          <h2>Guild Hall</h2>
+          <span class="section-sub">Multiplayer architecture — preview mode</span>
+        </div>
+        <div class="guild-preview" id="guildPreview"></div>
+      </section>
+
+      <!-- ===== ARCADE / MINIGAMES PANEL ===== -->
+      <section class="panel" id="panel-minigames">
+        <div class="section-head">
+          <h2>Training Arcade</h2>
+          <span class="section-sub">Sharpen your stats. Earn coins and XP.</span>
+        </div>
+        <div class="arcade-grid" id="arcadeGrid"></div>
+        <div class="arcade-stage hidden" id="arcadeStage"></div>
+      </section>
+
+      <!-- ===== CALENDAR PANEL ===== -->
+      <section class="panel" id="panel-calendar">
+        <div class="section-head">
+          <h2>Activity Calendar</h2>
+          <span class="section-sub" id="calendarStreakText"></span>
+        </div>
+        <div class="heatmap-wrap" id="heatmapWrap"></div>
+      </section>
+
+      <!-- ===== HISTORY PANEL ===== -->
+      <section class="panel" id="panel-history">
+        <div class="section-head">
+          <h2>Chronicle</h2>
+        </div>
+        <div class="timeline" id="timelineList"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ CUSTOM HABIT MODAL ============ -->
+<div class="modal-overlay hidden" id="customHabitModalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Forge a Habit</h3>
+      <button class="icon-btn" id="closeCustomHabitModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">Name</label>
+      <input type="text" id="habitNameInput" maxlength="40" placeholder="e.g. Cold shower">
+
+      <label class="field-label">Category</label>
+      <select id="habitCategoryInput">
+        <option value="strength">Strength</option>
+        <option value="intelligence">Intelligence</option>
+        <option value="perception">Perception</option>
+      </select>
+
+      <label class="field-label">Difficulty</label>
+      <div class="difficulty-pick" id="habitDifficultyPick">
+        <button data-diff="easy" class="diff-btn active">Easy</button>
+        <button data-diff="medium" class="diff-btn">Medium</button>
+        <button data-diff="hard" class="diff-btn">Hard</button>
+        <button data-diff="epic" class="diff-btn">Epic</button>
+      </div>
+
+      <label class="field-label">Color</label>
+      <div class="color-pick" id="habitColorPick"></div>
+
+      <label class="field-label">Icon</label>
+      <div class="icon-pick" id="habitIconPick"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="cancelCustomHabit">Cancel</button>
+      <button class="btn-primary" id="saveCustomHabit">Create Habit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GENERIC CONFIRM MODAL ============ -->
+<div class="modal-overlay hidden" id="confirmModalOverlay">
+  <div class="modal-box modal-box-small">
+    <div class="modal-head">
+      <h3 id="confirmModalTitle">Are you sure?</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmModalBody"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="confirmModalCancel">Cancel</button>
+      <button class="btn-danger" id="confirmModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
